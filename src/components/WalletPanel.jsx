@@ -1,5 +1,6 @@
 // src/components/WalletPanel.jsx
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { formatStroopsToXlm } from '../lib/stellar'
 
 function truncateAddress(address) {
   if (!address) return ''
@@ -9,20 +10,36 @@ function truncateAddress(address) {
 export default function WalletPanel({
   publicKey,
   balance,
+  accountExists,
+  spendableStroops,
+  balanceError,
   balanceLoading,
   onConnect,
   onDisconnect,
   onFund,
+  onRetryBalance,
   funding,
   connecting,
 }) {
   const [copied, setCopied] = useState(false)
+  const copyTimerRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+    }
+  }, [])
 
   const handleCopy = async () => {
     if (!publicKey) return
-    await navigator.clipboard.writeText(publicKey)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
+    try {
+      await navigator.clipboard.writeText(publicKey)
+      setCopied(true)
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current)
+      copyTimerRef.current = setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // Clipboard API may be unavailable or denied in non-HTTPS contexts.
+    }
   }
 
   if (!publicKey) {
@@ -33,6 +50,7 @@ export default function WalletPanel({
           <p className="mt-1 text-sm text-mist">Not connected</p>
         </div>
         <button
+          type="button"
           onClick={onConnect}
           disabled={connecting}
           className="rounded-lg bg-stellarblue-500 px-4 py-2 text-sm font-semibold text-space-950 shadow-glow transition hover:bg-stellarblue-400 disabled:cursor-not-allowed disabled:opacity-60"
@@ -52,6 +70,7 @@ export default function WalletPanel({
         </span>
         <div>
           <button
+            type="button"
             onClick={handleCopy}
             title="Copy full address"
             className="font-mono text-sm text-white hover:text-stellarblue-400"
@@ -60,14 +79,35 @@ export default function WalletPanel({
             {copied && <span className="ml-2 text-xs text-flare-400">copied</span>}
           </button>
           <p className="font-mono text-xs text-mist">
-            {balanceLoading ? 'fetching balance…' : `${Number(balance).toLocaleString(undefined, { maximumFractionDigits: 7 })} XLM`}
+            {balanceLoading
+              ? 'fetching balance…'
+              : balanceError
+              ? <span className="text-red-400">Balance unavailable</span>
+              : accountExists === false
+              ? 'Unfunded testnet account (0 XLM)'
+              : `${Number(balance).toLocaleString(undefined, { maximumFractionDigits: 7 })} XLM`}
           </p>
+          {!balanceLoading && !balanceError && accountExists === true && (
+            <p className="font-mono text-[11px] text-mist/70">
+              Spendable: {formatStroopsToXlm(spendableStroops)} XLM
+            </p>
+          )}
         </div>
       </div>
 
       <div className="flex items-center gap-2">
-        {Number(balance) === 0 && !balanceLoading && (
+        {balanceError && !balanceLoading && (
           <button
+            type="button"
+            onClick={onRetryBalance}
+            className="rounded-lg border border-stellarblue-500 px-3 py-1.5 text-xs font-semibold text-stellarblue-400 transition hover:bg-stellarblue-500 hover:text-space-950"
+          >
+            Retry
+          </button>
+        )}
+        {accountExists === false && !balanceLoading && !balanceError && (
+          <button
+            type="button"
             onClick={onFund}
             disabled={funding}
             className="rounded-lg border border-flare-500 px-3 py-1.5 text-xs font-semibold text-flare-400 transition hover:bg-flare-500 hover:text-space-950 disabled:cursor-not-allowed disabled:opacity-60"
@@ -76,6 +116,7 @@ export default function WalletPanel({
           </button>
         )}
         <button
+          type="button"
           onClick={onDisconnect}
           className="rounded-lg border border-space-600 px-3 py-1.5 text-xs font-semibold text-mist transition hover:border-stellarblue-500 hover:text-white"
         >

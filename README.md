@@ -41,7 +41,7 @@ Built for **Level 1 — White Belt** of Stellar Journey to Mastery.
 ### 2. Clone and install
 
 ```bash
-git clone https://github.com/<your-username>/stellar-tip-splitter.git
+git clone https://github.com/ameya-amg/stellar-tip-splitter.git
 cd stellar-tip-splitter
 npm install
 ```
@@ -66,7 +66,7 @@ You can also do this manually at the
 
 1. Click **Connect Freighter** and approve the connection.
 2. Enter one or more recipient addresses (testnet `G...` addresses) and
-   an XLM amount for each.
+   an XLM amount for each (or use the **Equal Split Calculator**).
 3. Click **Send split payment**.
 4. Approve the transaction in the Freighter popup.
 5. Watch the result panel for the success state and transaction hash.
@@ -86,23 +86,21 @@ src/
 
 ## 🖼️ Screenshots
 
-> Replace these placeholders with your own screenshots before submitting.
-
 **Wallet connected state**
 
-`screenshots/wallet-connected.png`
+![Wallet connected state](screenshots/wallet-connected.png)
 
 **Balance displayed**
 
-`screenshots/balance-displayed.png`
+![Balance displayed](screenshots/balance-displayed.png)
 
 **Successful testnet transaction**
 
-`screenshots/transaction-success.png`
+![Successful testnet transaction](screenshots/transaction-success.png)
 
 **Transaction result shown to user**
 
-`screenshots/transaction-result.png`
+![Transaction result shown to user](screenshots/transaction-result.png)
 
 ## ⚠️ Notes
 

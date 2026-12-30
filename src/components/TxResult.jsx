@@ -25,12 +25,15 @@ export default function TxResult({ result }) {
     return (
       <div className="rounded-xl border border-flare-500/50 bg-flare-500/10 px-4 py-3">
         <p className="text-sm font-semibold text-flare-400">Split payment confirmed ✅</p>
+        {result.ledger && (
+          <p className="mt-1 font-mono text-xs text-mist">Ledger #{result.ledger}</p>
+        )}
         <p className="mt-2 font-mono text-xs uppercase tracking-wider text-mist">Transaction hash</p>
         <p className="mt-1 break-all font-mono text-xs text-white">{result.hash}</p>
         <a
           href={`https://stellar.expert/explorer/testnet/tx/${result.hash}`}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="mt-2 inline-block text-xs font-semibold text-stellarblue-400 hover:text-stellarblue-300"
         >
           View on Stellar Expert →
